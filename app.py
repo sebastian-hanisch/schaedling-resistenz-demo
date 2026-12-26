@@ -153,7 +153,7 @@ with st.sidebar:
               help="Resistente wachsen je Resistenz um den Faktor (1 − c) langsamer (Wachstumsrate mal (1 − c)). Hohe Kosten bremsen die Resistenz von selbst.")
     st.slider("Abtötungsrate der Anfälligen", *bounds("kill_slider"), key="kill_slider", step=0.01, help="Anteil der anfälligen Tiere, den eine Spritzung tötet.")
     st.slider("Kreuzresistenz", *bounds("cross_slider"), key="cross_slider", step=0.05,
-              help="Anteil des Resistenzschutzes, der auch gegen den anderen Wirkstoff gilt (0 = keiner; 1 = beide Wirkstoffe wirken wie einer). Wirkt vor allem auf Regeln mit Wirkstoffwechsel; Regeln mit einem Wirkstoff ändern sich nur über die wenigen gegen B Resistenten (bei Kreuzresistenz 1 um 6 bis 16 Punkte).")
+              help="Anteil des Resistenzschutzes, der auch gegen den anderen Wirkstoff gilt (0 = keiner; 1 = beide Wirkstoffe wirken wie einer). Wirkt vor allem auf Regeln mit Wirkstoffwechsel; Regeln mit einem Wirkstoff ändern sich nur über die wenigen gegen B Resistenten (im Grundfall bei Kreuzresistenz 1 um höchstens 16 Punkte).")
     st.slider("Doppelresistente in der Zuwanderung (Zehnerpotenz)", *bounds("rr_slider"), key="rr_slider", format="1e%d",
               help="Anteil Zuwanderer, die gegen beide Wirkstoffe resistent sind. −10 = Produkt der beiden Einzelanteile (10⁻⁵ mal 10⁻⁵). Doppelresistente entstehen im Modell sonst nicht (keine Mutation).")
     st.markdown("**Schädling und Kosten**")

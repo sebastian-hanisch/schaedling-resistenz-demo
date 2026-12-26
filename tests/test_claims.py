@@ -99,7 +99,8 @@ def test_kontrollabstaende_der_abstimmung():
 
 
 def test_kreuzresistenz_wirkt_auch_auf_regeln_mit_einem_wirkstoff(grund):
-    """README und Hilfetext: Regeln des Grundfalls (nicht neu abgestimmt) fallen bei Kreuzresistenz 1 um 6 (Kalender) bzw. 16 (Kurzsicht-Schwelle) Punkte, bei 0,5 praktisch nichts."""
+    """README: Regeln des Grundfalls (nicht neu abgestimmt) fallen bei Kreuzresistenz 1 um 6 (Kalender) bzw. 16 (Kurzsicht-Schwelle) Punkte, bei 0,5 praktisch nichts.
+    Hilfetext: jede Regel mit nur Wirkstoff A fällt bei Kreuzresistenz 1 um höchstens 16 Punkte."""
     def tot(cross, name):
         return R.evaluate_rule(par_from_settings({**DEFAULTS, "cross": cross}), R.Rule.from_json(name, grund[name]["spec"]), C.P_EVAL, C.SEED_EVAL)[0].mean()
 
@@ -107,7 +108,9 @@ def test_kreuzresistenz_wirkt_auch_auf_regeln_mit_einem_wirkstoff(grund):
         base = tot(0.0, name)
         assert base - tot(1.0, name) == pytest.approx(fall, abs=0.5), name
         assert abs(base - tot(0.5, name)) < 0.1, name
-    assert "um 6 bis 16 Punkte" in (ROOT / "app.py").read_text(encoding="utf-8")
+    faelle = [tot(0.0, name) - tot(1.0, name) for name in grund if R.Rule.from_json(name, grund[name]["spec"]).mode == "A"]
+    assert len(faelle) == 8 and -0.1 < min(faelle) and max(faelle) == pytest.approx(16.0, abs=0.5)
+    assert "im Grundfall bei Kreuzresistenz 1 um höchstens 16 Punkte" in (ROOT / "app.py").read_text(encoding="utf-8")
 
 @pytest.mark.parametrize("name", list(C.RULES))
 def test_regeln_des_grundfalls_neu_gerechnet(name, grund):
@@ -273,6 +276,15 @@ def test_messrauschen_ist_kein_hebel(grund):
     assert max(max(x) - min(x) for x in (thrh, thr1, cap)) == pytest.approx(37, abs=3)
     for s in (0.0, 1.0):  # Kalender und Pausenkalender messen nicht
         assert _total({"meas": s}, C.R_CAL, grund) == pytest.approx(979, abs=0.6) and _total({"meas": s}, C.R_PAUSE, grund) == pytest.approx(1082, abs=1.0)
+    # „höchstens 40 Punkte“ gilt für alle Regeln des Grundfalls, nicht nur für die drei oben (nur Schwellenregeln messen)
+    spanne = {}
+    for name in C.RULES:
+        if R.Rule.from_json(name, grund[name]["spec"]).kind == "thr":
+            v = [_total({"meas": s}, name, grund) for s in sig]
+            spanne[name] = max(v) - min(v)
+    assert max(spanne, key=spanne.get) == C.R_SEQ and spanne[C.R_SEQ] == pytest.approx(40, abs=0.5)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "um höchstens 40 Punkte" in readme and "unter allen 14 Regeln des Grundfalls 40 Punkte" in readme and len(C.RULES) == 14
 
 
 def test_doppelresistenz_wechsel_bleibt_ueber_dem_pausenkalender(grund):
